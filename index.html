@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microneedle Personality Quiz</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to bottom right, #f4f9ff, #e6f2ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #1a2b49;
+}
+
+.container {
+    width: 95%;
+    max-width: 650px;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 80, 160, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+h2 {
+    font-weight: 600;
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+.option {
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #d6e6f7;
+    cursor: pointer;
+    transition: 0.25s ease;
+    background: #f9fcff;
+}
+
+.option:hover {
+    background: #e8f4ff;
+    border-color: #4aa3ff;
+    transform: translateX(5px);
+}
+
+.progress-container {
+    height: 6px;
+    background: #e0edf9;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to right, #4aa3ff, #0077cc);
+    transition: width 0.4s ease;
+}
+
+.fade {
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#result {
+    display: none;
+    text-align: center;
+}
+
+.result-title {
+    font-size: 22px;
+    margin-bottom: 15px;
+    color: #0077cc;
+}
+
+button {
+    margin-top: 25px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #0077cc;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #005fa3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div id="quiz"></div>
+<div id="result"></div>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"How do you like your medicine?",
+a:[
+["💊 Quick and powerful","Solid"],
+["🌈 Gentle and dissolving","Dissolving"],
+["🔬 High-tech and smart","Smart"],
+["🌸 Colorful and fun","Coated"],
+["💧 Soft and slow","Hydrogel"]
+]},
+{
+q:"What matters most to you as a patient?",
+a:[
+["⏱ Speed – I want it to work fast","Solid"],
+["😊 Comfort – I want it painless","Dissolving"],
+["🤖 Innovation – I like new technology","Smart"],
+["🎨 Fun – I enjoy seeing how it works","Coated"],
+["💧 Gentle & long-lasting","Hydrogel"]
+]},
+{
+q:"How often do you prefer to take medicine?",
+a:[
+["Every day","Dissolving"],
+["Only when really needed","Solid"],
+["Once, then monitored","Smart"],
+["Like a mini-science experiment","Coated"],
+["Slowly over time","Hydrogel"]
+]},
+{
+q:"Imagine your medicine is a tiny hero. Which hero do you like?",
+a:[
+["⚡ Fast and strong","Solid"],
+["🌟 Gentle and glowing","Dissolving"],
+["🤖 Tech-savvy robot","Smart"],
+["🧬 Colorful molecule","Coated"],
+["💧 Soft and flowing","Hydrogel"]
+]}
+];
+
+let current = 0;
+let scores = {Solid:0,Dissolving:0,Smart:0,Coated:0,Hydrogel:0};
+
+const quizDiv = document.getElementById("quiz");
+const resultDiv = document.getElementById("result");
+const progressBar = document.getElementById("progressBar");
+
+function loadQuestion(){
+    quizDiv.classList.remove("fade");
+    setTimeout(()=>{
+        quizDiv.innerHTML="";
+        let q = questions[current];
+
+        let title = document.createElement("h2");
+        title.textContent = q.q;
+        quizDiv.appendChild(title);
+
+        q.a.forEach(option=>{
+            let div = document.createElement("div");
+            div.className="option";
+            div.textContent = option[0];
+            div.onclick = ()=>{
+                scores[option[1]]++;
+                current++;
+                updateProgress();
+                if(current < questions.length){
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            };
+            quizDiv.appendChild(div);
+        });
+
+        quizDiv.classList.add("fade");
+    },100);
+}
+
+function updateProgress(){
+    progressBar.style.width = (current/questions.length*100)+"%";
+}
+
+function showResult(){
+    quizDiv.style.display="none";
+    resultDiv.style.display="block";
+    resultDiv.classList.add("fade");
+
+    let max = Math.max(...Object.values(scores));
+    let winners = Object.keys(scores).filter(k=>scores[k]===max);
+
+    let descriptions = {
+        Solid:"You value speed and effectiveness. Practical, decisive and results-driven.",
+        Dissolving:"You prioritize comfort and smooth experiences. Gentle and thoughtful.",
+        Smart:"You trust innovation and intelligent systems. Forward-thinking and curious.",
+        Coated:"You appreciate creativity and visual engagement. Expressive and experimental.",
+        Hydrogel:"You prefer steady, long-lasting solutions. Calm and patient."
+    };
+
+    let resultHTML = "";
+
+    if(winners.length === 1){
+        resultHTML = `
+        <div class="result-title">${winners[0]} Microneedle</div>
+        <p>${descriptions[winners[0]]}</p>
+        `;
+    } else {
+        resultHTML = `<div class="result-title">Dual Personality Result</div>`;
+        winners.forEach(w=>{
+            resultHTML += `<p><strong>${w}</strong>: ${descriptions[w]}</p>`;
+        });
+    }
+
+    resultHTML += `<button onclick="location.reload()">Take the Quiz Again</button>`;
+    resultDiv.innerHTML = resultHTML;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
